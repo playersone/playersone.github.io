@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TEAMID.mobi.redstonegames.redstonemahjong"],
+        "components": [
+          { "/": "/duel/", "?": { "d": "*" }, "comment": "friend duel links" }
+        ]
+      }
+    ]
+  }
+}
