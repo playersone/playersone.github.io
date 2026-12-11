@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-itunes-app" content="app-id=880605393">
+<title>A friend challenges you - Mahjong Gold</title>
+<meta property="og:title" content="A friend challenges you on Mahjong Gold">
+<meta property="og:description" content="Beat their time on the same board. Tap to play.">
+<meta property="og:image" content="https://players.one/images/games/mahjonggold.png">
+<style>
+body{font-family:-apple-system,Roboto,Helvetica,Arial,sans-serif;margin:0;background:#1d3b2f;color:#fff;text-align:center}
+main{max-width:420px;margin:0 auto;padding:48px 24px}
+img{width:96px;height:96px;border-radius:22px}
+h1{font-size:26px;margin:20px 0 8px}
+p{opacity:.85;line-height:1.4}
+a.b{display:block;margin:12px 0;padding:14px;border-radius:12px;background:#f3c64b;color:#222;font-weight:700;text-decoration:none}
+a.s{background:transparent;color:#fff;border:2px solid #fff}
+code{display:inline-block;margin-top:6px;padding:6px 10px;background:rgba(255,255,255,.12);border-radius:8px;letter-spacing:2px}
+#msg{min-height:1.4em;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<img src="/images/games/mahjonggold.png" alt="Mahjong Gold">
+<h1>A friend challenges you</h1>
+<p>Beat their time on the same Mahjong Gold board.</p>
+<a class="b" id="open" href="#">Open in the game</a>
+<a class="b s" id="get" href="#">Get the game</a>
+<p id="msg"></p>
+<p id="codebox" hidden>Challenge: <code id="code"></code></p>
+</main>
+<script>
+(function () {
+  var APPSTORE = "https://apps.apple.com/app/id880605393";
+  var PLAY = "https://play.google.com/store/apps/details?id=mobi.redstonegames.redstonemahjong";
+  var p = new URLSearchParams(location.search);
+  // Challenge ids: 8 chars of the code alphabet (server key); a 12-char duel code is also accepted.
+  var d = (p.get("d") || "").toUpperCase().replace(/-/g, "");
+  var ok = /^[0-9A-HJKMNP-TV-Z]{8}$/.test(d) || /^[0-9A-HJKMNP-TV-Z]{12}$/.test(d);
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+  var open = document.getElementById("open"), get = document.getElementById("get"), msg = document.getElementById("msg");
+  if (ok) {
+    document.getElementById("code").textContent = d;
+    document.getElementById("codebox").hidden = false;
+  }
+  open.addEventListener("click", function (e) {
+    e.preventDefault();
+    if (!ok) { msg.textContent = "This challenge link is not valid."; return; }
+    location.href = "mahjonggold://duel?d=" + d;
+    setTimeout(function () { if (!document.hidden) msg.textContent = "Game not installed? Tap “Get the game”."; }, 1500);
+  });
+  get.addEventListener("click", function (e) {
+    e.preventDefault();
+    if (android) {
+      location.href = PLAY + (ok ? "&referrer=" + encodeURIComponent("duel=" + d) : "");
+    } else if (ios) {
+      // iOS has no install referrer: leave the link on the clipboard for the game's first launch.
+      var go = function () { location.href = APPSTORE; };
+      if (ok && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(location.href).then(go, go);
+      } else { go(); }
+    } else {
+      msg.innerHTML = 'iPhone: <a style="color:#f3c64b" href="' + APPSTORE + '">App Store</a> · Android: <a style="color:#f3c64b" href="' + PLAY + '">Google Play</a>';
+    }
+  });
+})();
+</script>
+</body>
+</html>

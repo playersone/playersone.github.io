@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "mobi.redstonegames.redstonemahjong",
+      "sha256_cert_fingerprints": [
+        "70:C7:B5:A8:C9:BF:9A:92:DF:71:28:71:F9:63:72:1F:CA:D9:A5:A9:61:BF:AD:E2:BE:2F:0B:BF:FF:DB:5F:8F",
+        "6C:DA:C5:F8:7A:C5:43:8D:0E:10:3F:BD:AA:E6:1E:D6:7E:02:B6:94:92:21:C3:77:01:8F:81:B2:A6:B6:55:CF"
+      ]
+    }
+  }
+]
