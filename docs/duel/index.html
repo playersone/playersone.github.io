@@ -47,11 +47,47 @@ code{display:inline-block;margin-top:6px;padding:6px 10px;background:rgba(255,25
     document.getElementById("code").textContent = d;
     document.getElementById("codebox").hidden = false;
   }
+  // "Open in the game". The game answers to two custom addresses: mahjonggold:// (Android, and iPhone builds from
+  // 3.5.5) and redstonemahjong:// (every iPhone build). On iPhone each address is tried in a hidden frame, one
+  // after the other, so an address no installed build owns fails silently instead of Safari's "address is invalid"
+  // page; the message appears only after both failed. Android uses an intent link whose fallback is Google Play.
+  var SCHEMES = ios ? ["redstonemahjong", "mahjonggold"] : ["mahjonggold", "redstonemahjong"];
+  function tryAddress(url, done) {
+    var left = false, frame = document.createElement("iframe");
+    var leave = function () { left = true; };
+    document.addEventListener("visibilitychange", leave);
+    window.addEventListener("pagehide", leave);
+    window.addEventListener("blur", leave);
+    frame.style.display = "none";
+    frame.src = url;
+    document.body.appendChild(frame);
+    setTimeout(function () {
+      document.removeEventListener("visibilitychange", leave);
+      window.removeEventListener("pagehide", leave);
+      window.removeEventListener("blur", leave);
+      document.body.removeChild(frame);
+      done(left || document.hidden);
+    }, 1200);
+  }
+  function tryAddresses(i) {
+    if (i >= SCHEMES.length) {
+      msg.textContent = "Game not installed or not updated? Tap “Get the game”.";
+      return;
+    }
+    tryAddress(SCHEMES[i] + "://duel?d=" + d, function (opened) {
+      if (!opened) tryAddresses(i + 1);
+    });
+  }
   open.addEventListener("click", function (e) {
     e.preventDefault();
     if (!ok) { msg.textContent = "This challenge link is not valid."; return; }
-    location.href = "mahjonggold://duel?d=" + d;
-    setTimeout(function () { if (!document.hidden) msg.textContent = "Game not installed? Tap “Get the game”."; }, 1500);
+    msg.textContent = "";
+    if (android) {
+      location.href = "intent://duel?d=" + d + "#Intent;scheme=mahjonggold;package=mobi.redstonegames.redstonemahjong;" +
+        "S.browser_fallback_url=" + encodeURIComponent(PLAY + "&referrer=" + encodeURIComponent("duel=" + d)) + ";end";
+      return;
+    }
+    tryAddresses(0);
   });
   get.addEventListener("click", function (e) {
     e.preventDefault();
